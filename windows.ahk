@@ -149,8 +149,8 @@ small() => onUhd() ? center(6, 10) : center(10, 10.5)
 aimp() => onUhd() ? center(4.5, 9) : center(6, 11.5)
 
 onUhd() {
-  MonitorGet getMonitor(), &left, &top, &right, &bottom
-  return right - left = 3840 && bottom - top = 2160
+  bounds := getMonitor().bounds
+  return bounds.width = 3840 && bounds.height = 2160
 }
 
 center(width, height) => move(getCenterTile(width, height))
@@ -257,23 +257,32 @@ move(tile) {
   return true
 }
 
-getDesktop() {
-  MonitorGetWorkArea getMonitor(), &left, &top, &right, &bottom
-  return tile(left, top, right - left, bottom - top)
-}
+getDesktop() => getMonitor().work
 
 getMonitor() {
-  try {
-    static MONITOR_DEFAULTTONEAREST := 2
+  static MONITOR_DEFAULTTONEAREST := 2, MONITOR_DEFAULTTOPRIMARY := 1
+  try
     monitorHandle := DllCall("MonitorFromWindow", "Ptr", WinGetID(), "UInt", MONITOR_DEFAULTTONEAREST, "Ptr")
-    NumPut("UInt", 104, monitorInfo := Buffer(104))
-    if (DllCall("GetMonitorInfo", "Ptr", monitorHandle, "Ptr", monitorInfo)) {
-      return RegExReplace(StrGet(monitorInfo.Ptr + 40, 32), ".*(\d+)$", "$1")
-    } else {
-      return MonitorGetPrimary()
-    }
-  } catch {
-    return MonitorGetPrimary()
+  catch
+    monitorHandle := DllCall("MonitorFromPoint", "Int64", 0, "UInt", MONITOR_DEFAULTTOPRIMARY, "Ptr")
+  NumPut("UInt", 40, monitorInfo := Buffer(40, 0))
+  if !DllCall("GetMonitorInfo", "Ptr", monitorHandle, "Ptr", monitorInfo)
+    return getPrimaryMonitor()
+  rect(offset) {
+    left := NumGet(monitorInfo, offset, "Int"), top := NumGet(monitorInfo, offset + 4, "Int")
+    right := NumGet(monitorInfo, offset + 8, "Int"), bottom := NumGet(monitorInfo, offset + 12, "Int")
+    return tile(left, top, right - left, bottom - top)
+  }
+  return { bounds: rect(4), work: rect(20) }
+}
+
+getPrimaryMonitor() {
+  primary := MonitorGetPrimary()
+  MonitorGet primary, &left, &top, &right, &bottom
+  MonitorGetWorkArea primary, &workLeft, &workTop, &workRight, &workBottom
+  return {
+    bounds: tile(left, top, right - left, bottom - top),
+    work: tile(workLeft, workTop, workRight - workLeft, workBottom - workTop),
   }
 }
 
