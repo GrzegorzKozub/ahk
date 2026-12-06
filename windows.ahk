@@ -3,6 +3,8 @@
 #NoTrayIcon
 #SingleInstance Force
 
+SetWinDelay 10 ; delay after each window command, default 100 ms
+
 ^#o:: fixAll
 ^#w:: fixActive
 ^#c:: centerActive
