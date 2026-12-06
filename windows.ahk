@@ -45,6 +45,8 @@ init() {
     { title: "Intel® Graphics Software" },
     { title: "Microsoft Store" },
     { title: "NVIDIA" },
+    { title: "NVIDIA G-SYNC Tweaks" },
+    { title: "NVIDIA PROFILE INSPECTOR" },
     { title: "OBS" },
     { title: "Obsidian" },
     { title: "ONLYOFFICE" },
