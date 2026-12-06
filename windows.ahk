@@ -120,7 +120,7 @@ centerActive() {
   desktop := getDesktop()
   WinRestore
   WinGetPos(, , &width, &height)
-  WinMove desktop.width / 2 - width / 2, desktop.height / 2 - height / 2, width, height
+  WinMove desktop.x + desktop.width / 2 - width / 2, desktop.y + desktop.height / 2 - height / 2, width, height
 }
 
 tileActive(where) {
@@ -162,7 +162,7 @@ center(width, height) => move(getCenterTile(width, height))
 getCenterTile(width, height) {
   static step := 16
   desktop := getDesktop()
-  return tile(
+  return Tile(
     ((desktop.width / step) * ((step - width) / 2)) + desktop.x,
     ((desktop.height / step) * ((step - height) / 2)) + desktop.y,
     (desktop.width / step) * width,
@@ -227,7 +227,7 @@ tileRight() {
 
 getTilingSetup(&now, &tiles) {
   WinGetPos &x, &y, &width, &height
-  now := tile(x, y, width, height), tiles := getTiles()
+  now := Tile(x, y, width, height), tiles := getTiles()
 }
 
 getTiles() {
@@ -243,21 +243,21 @@ getTiles() {
   heightFull := (desktop.height) - (gap * 2)
   heightHalf := (desktop.height / 2) - (gap * 1.5)
   return {
-    full: tile(xLeft, yUp, widthFull, heightFull),
-    left: tile(xLeft, yUp, widthLeft, heightFull),
-    right: tile(xRight, yUp, widthRight, heightFull),
-    down: tile(xLeft, yDown, widthFull, heightHalf),
-    up: tile(xLeft, yUp, widthFull, heightHalf),
-    leftDown: tile(xLeft, yDown, widthLeft, heightHalf),
-    leftUp: tile(xLeft, yUp, widthLeft, heightHalf),
-    rightDown: tile(xRight, yDown, widthRight, heightHalf),
-    rightUp: tile(xRight, yUp, widthRight, heightHalf),
+    full: Tile(xLeft, yUp, widthFull, heightFull),
+    left: Tile(xLeft, yUp, widthLeft, heightFull),
+    right: Tile(xRight, yUp, widthRight, heightFull),
+    down: Tile(xLeft, yDown, widthFull, heightHalf),
+    up: Tile(xLeft, yUp, widthFull, heightHalf),
+    leftDown: Tile(xLeft, yDown, widthLeft, heightHalf),
+    leftUp: Tile(xLeft, yUp, widthLeft, heightHalf),
+    rightDown: Tile(xRight, yDown, widthRight, heightHalf),
+    rightUp: Tile(xRight, yUp, widthRight, heightHalf),
   }
 }
 
-move(tile) {
+move(target) {
   WinRestore
-  WinMove tile.x, tile.y, tile.width, tile.height
+  WinMove target.x, target.y, target.width, target.height
   return true
 }
 
@@ -275,7 +275,7 @@ getMonitor() {
   rect(offset) {
     left := NumGet(monitorInfo, offset, "Int"), top := NumGet(monitorInfo, offset + 4, "Int")
     right := NumGet(monitorInfo, offset + 8, "Int"), bottom := NumGet(monitorInfo, offset + 12, "Int")
-    return tile(left, top, right - left, bottom - top)
+    return Tile(left, top, right - left, bottom - top)
   }
   return { bounds: rect(4), work: rect(20) }
 }
@@ -285,16 +285,16 @@ getPrimaryMonitor() {
   MonitorGet primary, &left, &top, &right, &bottom
   MonitorGetWorkArea primary, &workLeft, &workTop, &workRight, &workBottom
   return {
-    bounds: tile(left, top, right - left, bottom - top),
-    work: tile(workLeft, workTop, workRight - workLeft, workBottom - workTop),
+    bounds: Tile(left, top, right - left, bottom - top),
+    work: Tile(workLeft, workTop, workRight - workLeft, workBottom - workTop),
   }
 }
 
-tile(x, y, width, height) {
-  equal(this, that) {
-    close := (a, b) => Abs(a - b) <= 1
-    return close(this.x, that.x) && close(this.y, that.y) &&
-      close(this.width, that.width) && close(this.height, that.height)
+class Tile {
+  __New(x, y, width, height) {
+    this.x := x, this.y := y, this.width := width, this.height := height
   }
-  return { x: x, y: y, width: width, height: height, equal: equal }
+
+  equal(that) => Abs(this.x - that.x) <= 1 && Abs(this.y - that.y) <= 1 &&
+    Abs(this.width - that.width) <= 1 && Abs(this.height - that.height) <= 1
 }
