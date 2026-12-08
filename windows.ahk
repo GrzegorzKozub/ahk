@@ -271,23 +271,13 @@ getMonitor() {
     monitorHandle := DllCall("MonitorFromPoint", "Int64", 0, "UInt", MONITOR_DEFAULTTOPRIMARY, "Ptr")
   NumPut("UInt", 40, monitorInfo := Buffer(40, 0))
   if !DllCall("GetMonitorInfo", "Ptr", monitorHandle, "Ptr", monitorInfo)
-    return getPrimaryMonitor()
+    throw OSError()
   rect(offset) {
     left := NumGet(monitorInfo, offset, "Int"), top := NumGet(monitorInfo, offset + 4, "Int")
     right := NumGet(monitorInfo, offset + 8, "Int"), bottom := NumGet(monitorInfo, offset + 12, "Int")
     return Tile(left, top, right - left, bottom - top)
   }
   return { bounds: rect(4), work: rect(20) }
-}
-
-getPrimaryMonitor() {
-  primary := MonitorGetPrimary()
-  MonitorGet primary, &left, &top, &right, &bottom
-  MonitorGetWorkArea primary, &workLeft, &workTop, &workRight, &workBottom
-  return {
-    bounds: Tile(left, top, right - left, bottom - top),
-    work: Tile(workLeft, workTop, workRight - workLeft, workBottom - workTop),
-  }
 }
 
 class Tile {
