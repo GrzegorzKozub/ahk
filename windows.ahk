@@ -27,6 +27,7 @@ init() {
     { title: "LM Studio" },
     { title: "NTLite" },
     { title: "Remote Desktop Connection" },
+    { title: "RHI" },
     { title: "Visual Studio Code" },
     { class: "Zed::Window" },
   ])
