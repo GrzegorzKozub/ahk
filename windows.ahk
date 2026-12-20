@@ -43,14 +43,13 @@ init() {
     { title: "Event Viewer" },
     { title: "Fan Control" },
     { title: "Firewall" },
-    { title: "HxD" },
     { title: "Intel® Graphics Software" },
     { title: "Microsoft Store" },
-    { title: "NVIDIA" },
-    { title: "NVIDIA G-SYNC Tweaks" },
-    { title: "NVIDIA PROFILE INSPECTOR" },
+    { exe: "NVIDIA App.exe" },
+    { exe: "NvidiaGsyncTweaks.exe" },
+    { exe: "nvidiaProfileInspector.exe" },
     { title: "OBS" },
-    { title: "Obsidian" },
+    { exe: "Obsidian.exe" },
     { title: "ONLYOFFICE" },
     { title: "Paint" },
     { title: "Partition Expert" },
@@ -58,12 +57,12 @@ init() {
     { title: "Realtek Audio Console" },
     { title: "Registry Editor" },
     { title: "SQL Server Configuration Manager" },
-    { title: "Settings" },
+    { class: "ApplicationFrameWindow", title: "^Settings$" },
     { title: "ShareX - Image Editor" },
     { title: "Snipping Tool" },
     { class: "SUMATRA_PDF_FRAME" }, ; SumatraPDF
     { class: "TASEScene" }, ; AIMP music library
-    { title: "TIDAL" },
+    { exe: "TIDAL.exe" },
     { title: "Task Scheduler" },
     { title: "Total Commander" },
     { title: "Windows Security" },
@@ -71,24 +70,24 @@ init() {
     { title: "qBittorrent" },
   ])
   addConfig(mediumSmall, [
-    { title: "KeePassXC" },
+    { exe: "KeePassXC.exe" },
     { title: "shadPS4" },
   ])
   addConfig(small, [
     { title: "Device Manager" },
     { title: "Disk Management" },
     { title: "Find Files" }, ; Total Commander
-    { class: "FM" }, ; 7-Zip
+    { class: "^FM$" }, ; 7-Zip
     { title: "HWiNFO" },
-    { title: "ImageGlass" },
-    { title: "Lister" }, ; Total Commander
+    { exe: "ImageGlass.exe" },
+    { class: "TLister" }, ; Total Commander
     { title: "Local Group Policy Editor" },
     { title: "LocalSend" },
     { title: "LockHunter" },
     { title: "Multi-Rename Tool" }, ; Total Commander
     { title: "Notepad" },
     { title: "Resource Hacker" },
-    { title: "Services" },
+    { class: "MMCMainFrame", title: "^Services$" },
     { title: "ShareX" },
     { class: "SumatraWgDefaultWinClass" }, ; SumatraPDF Documentation
     { title: "Synchronize directories" }, ; Total Commander
@@ -139,10 +138,18 @@ fix(hwnd) {
 }
 
 findConfig(hwnd) {
-  class := WinGetClass(hwnd), title := WinGetTitle(hwnd)
-  for cfg in config
-    if HasProp(cfg, "class") && RegExMatch(class, cfg.class) || HasProp(cfg, "title") && RegExMatch(title, cfg.title)
-      return cfg
+  window := { class: WinGetClass(hwnd), title: WinGetTitle(hwnd), exe: WinGetProcessName(hwnd) }
+  for byIdentity in [true, false]
+    for cfg in config
+      if (HasProp(cfg, "class") || HasProp(cfg, "exe")) = byIdentity && matches(cfg, window)
+        return cfg
+}
+
+matches(cfg, window) {
+  for key in ["class", "title", "exe"]
+    if HasProp(cfg, key) && !RegExMatch(window.%key%, cfg.%key%)
+      return false
+  return true
 }
 
 big() => onUhd() ? center(12, 14) : center(14, 14.5)
