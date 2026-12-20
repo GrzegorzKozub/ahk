@@ -25,11 +25,8 @@ init() {
     { title: "DisplayCAL" },
     { title: "Edge" },
     { title: "LM Studio" },
-    { title: "Microsoft Visual Studio" },
     { title: "NTLite" },
     { title: "Remote Desktop Connection" },
-    { title: "SQL Server Management Studio" },
-    { title: "SQL Server Profiler" },
     { title: "Visual Studio Code" },
     { class: "Zed::Window" },
   ])
@@ -38,8 +35,6 @@ init() {
     { title: "Ubisoft Connect" },
   ])
   addConfig(medium, [
-    { title: "AMD Software" },
-    { title: "DLSS Swapper" },
     { title: "Event Viewer" },
     { title: "Fan Control" },
     { title: "Firewall" },
@@ -56,7 +51,6 @@ init() {
     { title: "Photos" },
     { title: "Realtek Audio Console" },
     { title: "Registry Editor" },
-    { title: "SQL Server Configuration Manager" },
     { class: "ApplicationFrameWindow", title: "^Settings$" },
     { title: "ShareX - Image Editor" },
     { title: "Snipping Tool" },
@@ -71,7 +65,6 @@ init() {
   ])
   addConfig(mediumSmall, [
     { exe: "KeePassXC.exe" },
-    { title: "shadPS4" },
   ])
   addConfig(small, [
     { title: "Device Manager" },
@@ -83,10 +76,8 @@ init() {
     { class: "TLister" }, ; Total Commander
     { title: "Local Group Policy Editor" },
     { title: "LocalSend" },
-    { title: "LockHunter" },
     { title: "Multi-Rename Tool" }, ; Total Commander
     { title: "Notepad" },
-    { title: "Resource Hacker" },
     { class: "MMCMainFrame", title: "^Services$" },
     { title: "ShareX" },
     { class: "SumatraWgDefaultWinClass" }, ; SumatraPDF Documentation
