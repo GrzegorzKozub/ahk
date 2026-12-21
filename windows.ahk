@@ -58,6 +58,7 @@ init() {
     { class: "SUMATRA_PDF_FRAME" }, ; SumatraPDF
     { class: "TASEScene" }, ; AIMP music library
     { exe: "TIDAL.exe" },
+    { exe: "tidalhifi.exe" }, ; TIDAL Hi-Fi
     { title: "Task Scheduler" },
     { title: "Total Commander" },
     { title: "Windows Security" },
